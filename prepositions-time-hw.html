@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In, On, At: Homework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: playful, simple, for a weak teen learner. IDEA: a school planner / timetable diary.
+   PICTURE: a big planner card with three coloured "pockets" IN / ON / AT where the answers drop.
+   COLOUR and TYPE: magenta (the coursebook), sunny yellow, sky blue on white; Baloo 2 + Nunito.
+   LAYOUT: title, three level tabs, one level at a time, cards in a grid that stacks on phones. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fdf6fb,#17101a);--card:light-dark(#ffffff,#221827);--ink:light-dark(#2a1630,#f5ecf8);--muted:light-dark(#6e5a75,#bba8c3);
+ --line:light-dark(#ecd9ea,#3a2a40);--mag:light-dark(#c2187e,#ff5cb2);--mag-ink:light-dark(#fff,#2a0016);
+ --in:light-dark(#1f88d6,#5cb6ff);--on:light-dark(#e08a00,#ffbe4d);--at:light-dark(#2e9d57,#6fdc95);
+ --good:light-dark(#2e9d57,#6fdc95);--good-bg:light-dark(#e3f6ea,#173a26);--bad:light-dark(#d13b3b,#ff8a8a);--bad-bg:light-dark(#fde7e7,#3d1b20);
+ --soft:light-dark(#fbeaf5,#2c1f33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 56px;display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font:800 clamp(2rem,6vw,3.2rem)/1.05 "Baloo 2",system-ui,sans-serif;margin:0;text-wrap:balance}
+h1 .i{color:var(--in)}h1 .o{color:var(--on)}h1 .a{color:var(--at)}
+.sub{margin:6px 0 0;color:var(--muted)}
+.stars{font:800 1.3rem "Baloo 2",sans-serif;background:var(--card);border:3px solid var(--mag);border-radius:999px;padding:6px 18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:800 1rem "Nunito",sans-serif;padding:10px 18px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--mag);border-color:var(--mag);color:var(--mag-ink)}
+button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px);display:grid;gap:14px;box-shadow:0 12px 30px -22px rgba(120,20,90,.5)}
+.panel h2{font:800 1.5rem "Baloo 2",sans-serif;margin:0}
+.how{margin:0;color:var(--muted)}
+.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pocket{border-radius:16px;padding:10px 12px;color:#fff;display:grid;gap:2px}
+.pocket b{font:800 1.6rem "Baloo 2",sans-serif;line-height:1}
+.pocket span{font-size:.92rem;font-weight:700}
+.p-in{background:var(--in)}.p-on{background:var(--on)}.p-at{background:var(--at)}
+:root[data-theme=dark] .pocket,:root:not([data-theme=light]) .pocket{color:light-dark(#fff,#111)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.card{border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px;background:var(--soft);transition:transform .2s}
+.card .w{font:800 1.25rem "Baloo 2",sans-serif;text-align:center}
+.card.ok{border-color:var(--good);background:var(--good-bg)}
+.btns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.b{font:800 1rem "Nunito",sans-serif;min-width:58px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.b.right{background:var(--good);border-color:var(--good);color:var(--card)}
+.b.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.hint{font-size:.85rem;color:var(--muted);text-align:center;margin:0;min-height:1.2em}
+.list{display:grid;gap:10px}
+.q{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.q.ok{border-color:var(--good);background:var(--good-bg)}
+.q p{margin:0;font-weight:700}
+.q .ru{font-weight:400;color:var(--muted);font-size:.9rem}
+.blank{display:inline-block;min-width:3.6em;border-bottom:3px solid var(--mag);text-align:center;color:var(--mag)}
+.n{font:800 1rem "Baloo 2",sans-serif;color:var(--mag);margin-right:6px}
+.spin{display:grid;justify-items:center;gap:14px;text-align:center;padding:8px 0}
+.topic{font:800 clamp(1.8rem,6vw,2.8rem)/1.1 "Baloo 2",sans-serif;color:var(--mag);min-height:1.2em}
+.model{margin:0;color:var(--muted);min-height:1.5em}
+.go{font:800 1.15rem "Nunito",sans-serif;padding:12px 30px;min-height:48px;border-radius:999px;border:0;background:var(--mag);color:var(--mag-ink);cursor:pointer}
+.ghost{font:700 .95rem "Nunito",sans-serif;padding:8px 16px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.story p{margin:0;line-height:2.4;font-size:1.05rem}
+.sel{font:700 1rem "Nunito",sans-serif;min-height:40px;padding:2px 6px;border-radius:10px;border:2px solid var(--mag);background:var(--soft);color:var(--ink);margin:0 2px}
+.sel.ok{border-color:var(--good);background:var(--good-bg)}.sel.no{border-color:var(--bad);background:var(--bad-bg)}
+.send{display:grid;gap:8px;border-top:2px dashed var(--line);padding-top:14px}
+.done{text-align:center;font:800 1.3rem "Baloo 2",sans-serif;color:var(--good);margin:0}
+@media(max-width:600px){.rule{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{50%{transform:scale(1.05)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1><span class="i">In</span>, <span class="o">on</span>, <span class="a">at</span>… and more!</h1>
+    <p class="sub">Homework · prepositions of time · collect stars ⭐ in three levels</p></div>
+    <div class="stars" id="stars">⭐ 0</div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-t="0">1 · Sort it</button>
+    <button class="tab" role="tab" type="button" data-t="1">2 · Choose it</button>
+    <button class="tab" role="tab" type="button" data-t="2">3 · Read it</button>
+  </div>
+
+  <section class="panel" data-p="0">
+    <h2>Level 1 · In, on or at?</h2>
+    <div class="rule">
+      <div class="pocket p-in"><b>IN</b><span>months, years, seasons, parts of the day</span></div>
+      <div class="pocket p-on"><b>ON</b><span>days, dates, special days</span></div>
+      <div class="pocket p-at"><b>AT</b><span>times, festivals, the weekend, night</span></div>
+    </div>
+    <p class="how">Choose the right preposition for each time. First try = 1 star.</p>
+    <div class="grid" id="g1"></div>
+    <p class="done" id="d1" hidden>All sorted! Brilliant!</p>
+  </section>
+
+  <section class="panel" data-p="1" hidden>
+    <h2>Level 2 · Choose the preposition</h2>
+    <p class="how">Before, after, during, until, from… to, and in / on / at. Need help? Tap <b>RU</b> for the translation.</p>
+    <div class="list" id="g2"></div>
+    <p class="done" id="d2" hidden>Level complete! You’re a time expert!</p>
+  </section>
+
+  <section class="panel" data-p="2" hidden>
+    <h2>Level 3 · Lily’s crazy week</h2>
+    <p class="how">Read Lily’s message and choose the right preposition for each gap. Then press <b>Check</b>.</p>
+    <div class="story" id="g3"></div>
+    <div class="btns" style="justify-content:flex-start"><button class="go" id="c3" type="button">Check</button></div>
+    <p class="done" id="d3" hidden></p>
+    <div class="send" id="send" hidden>
+      <p class="how">Finished all three levels? Copy your result and send it to your teacher.</p>
+      <div class="btns" style="justify-content:flex-start"><button class="go" id="copy" type="button">Copy my result</button></div>
+      <p class="model" id="res"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+let stars = 0;
+const star = n => { stars += n; const s = document.getElementById("stars"); s.textContent = "⭐ " + stars; s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop"); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const L1 = shuffle([
+  ["March","in","month"],["1995","in","year"],["the spring","in","season"],["the afternoon","in","part of the day"],["the 21st century","in","century"],
+  ["Tuesday","on","day"],["3rd September","on","date"],["Christmas Day","on","special day"],["Saturday morning","on","day + part of the day!"],["Valentine’s Day","on","special day"],
+  ["half past six","at","time"],["noon","at","time"],["Easter","at","festival"],["the end of the lesson","at","special: at the end of"],["the moment","at","special: at the moment"],["dinnertime","at","time"]
+]);
+let done1 = 0;
+document.getElementById("g1").innerHTML = L1.map(([w], i) => `<div class="card" data-i="${i}"><div class="w">${w}</div>
+  <div class="btns">${["in","on","at"].map(p => `<button class="b" type="button" data-p="${p}">${p}</button>`).join("")}</div><p class="hint"></p></div>`).join("");
+document.getElementById("g1").addEventListener("click", e => {
+  const b = e.target.closest(".b"); if (!b || b.disabled) return;
+  const c = b.closest(".card"), [w, ans, why] = L1[c.dataset.i];
+  if (b.dataset.p === ans) {
+    c.querySelectorAll(".b").forEach(x => x.disabled = true); b.classList.add("right"); c.classList.add("ok");
+    c.querySelector(".hint").textContent = `${ans} ${w} · ${why}`;
+    if (!c.dataset.miss) star(1);
+    if (++done1 === L1.length) document.getElementById("d1").hidden = false;
+  } else { b.classList.add("wrong"); b.disabled = true; c.dataset.miss = 1; c.querySelector(".hint").textContent = "Try again!"; }
+});
+
+const L2 = [
+  ["Please turn off your phone ___ the film.", ["during","until","on"], 0, "Пожалуйста, выключи телефон во время фильма."],
+  ["I always do my homework ___ dinner, so I’m free in the evening.", ["during","before","until"], 1, "Я всегда делаю домашку перед ужином."],
+  ["Our summer holidays last ___ June ___ August.", ["from … to","in … on","at … until"], 0, "Наши летние каникулы длятся с июня по август."],
+  ["My mum works ___ six o’clock every day.", ["during","until","in"], 1, "Моя мама работает до шести часов каждый день."],
+  ["We usually go to the cinema ___ Saturday evening.", ["in","at","on"], 2, "Мы обычно ходим в кино в субботу вечером."],
+  ["I feel tired ___ a long day at school.", ["after","during","from"], 0, "Я чувствую усталость после долгого дня в школе."],
+  ["It often snows ___ January.", ["on","in","at"], 1, "В январе часто идёт снег."],
+  ["The bus leaves ___ 7.45, so don’t be late!", ["on","in","at"], 2, "Автобус уходит в 7:45, не опаздывай!"],
+  ["Nobody talked ___ the exam.", ["during","until","before"], 0, "Никто не разговаривал во время экзамена."],
+  ["We give presents ___ Christmas.", ["on","at","during"], 1, "Мы дарим подарки на Рождество."],
+  ["You can’t go out ___ you finish your homework!", ["after","during","until"], 2, "Ты не пойдёшь гулять, пока не закончишь домашку!"],
+  ["My grandparents got married ___ 1980.", ["in","on","at"], 0, "Мои бабушка и дедушка поженились в 1980 году."],
+];
+let done2 = 0;
+document.getElementById("g2").innerHTML = L2.map(([s, o, a, ru], i) => `<div class="q" data-i="${i}">
+  <p><span class="n">${i + 1}</span>${s.replace("___", '<span class="blank">?</span>').replace("___", '<span class="blank">?</span>')}</p>
+  <div class="btns" style="justify-content:flex-start">${o.map((t, k) => `<button class="b" type="button" data-k="${k}">${t}</button>`).join("")}
+  <button class="ghost" type="button" data-ru>RU</button></div><p class="ru" hidden>${ru}</p></div>`).join("");
+document.getElementById("g2").addEventListener("click", e => {
+  const q = e.target.closest(".q"); if (!q) return;
+  if (e.target.closest("[data-ru]")) { q.querySelector(".ru").hidden = false; q.dataset.miss = 1; return; }
+  const b = e.target.closest(".b"); if (!b || b.disabled) return;
+  const [s, o, a] = L2[q.dataset.i];
+  if (+b.dataset.k === a) {
+    q.querySelectorAll(".b").forEach(x => x.disabled = true); b.classList.add("right"); q.classList.add("ok");
+    const parts = o[a].split(" … "); q.querySelectorAll(".blank").forEach((bl, k) => bl.textContent = parts[k] || parts[0]);
+    star(q.dataset.miss ? 1 : 2);
+    if (++done2 === L2.length) document.getElementById("d2").hidden = false;
+  } else { b.classList.add("wrong"); b.disabled = true; q.dataset.miss = 1; }
+});
+
+const OPTS = ["in","on","at","before","after","during","until","from","to"];
+const STORY = ["Hi Sam! This week has been crazy. ", ["On"], " Monday I got up ", ["at"], " six o’clock because I had a swimming competition ", ["before"], " school. I was so tired that I fell asleep ", ["during"], " my Maths lesson! ", ["In"], " the afternoon I had football practice ", ["from"], " four ", ["to"], " six. ", ["After"], " that I did my homework ", ["until"], " midnight. ", ["At"], " the weekend I’m going to sleep all day. My birthday is ", ["on"], " 2nd December, so I hope next week is better! Lily"];
+let gi = 0;
+document.getElementById("g3").innerHTML = "<p>" + STORY.map(x => typeof x === "string" ? x :
+  `<select class="sel" data-a="${x[0].toLowerCase()}" aria-label="Gap ${++gi}"><option value="">${gi}. …</option>${OPTS.map(o => `<option>${o}</option>`).join("")}</select>`).join("") + "</p>";
+let s3 = null;
+document.getElementById("c3").onclick = () => {
+  let n = 0; const sels = document.querySelectorAll(".sel");
+  sels.forEach(x => { const ok = x.value === x.dataset.a; x.classList.toggle("ok", ok); x.classList.toggle("no", !ok); if (ok) n++; });
+  if (s3 === null) { s3 = n; star(n); }
+  const d = document.getElementById("d3"); d.hidden = false;
+  d.textContent = n === sels.length ? `Perfect! ${n} / ${sels.length}` : `${n} / ${sels.length}. Fix the red gaps and check again!`;
+  d.style.color = n === sels.length ? "var(--good)" : "var(--bad)";
+  document.getElementById("send").hidden = false;
+};
+document.getElementById("g3").addEventListener("change", e => e.target.classList.remove("ok","no"));
+document.getElementById("copy").onclick = async () => {
+  const txt = `Prepositions of time homework: ⭐ ${stars} stars. Level 1: ${done1}/${L1.length} · Level 2: ${done2}/${L2.length} · Level 3 (first try): ${s3 ?? 0}/11`;
+  document.getElementById("res").textContent = txt;
+  try { await navigator.clipboard.writeText(txt); document.getElementById("res").textContent = "Copied! " + txt; } catch (e) {}
+};
+
+function open(t){ document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t == t)); document.querySelectorAll(".panel").forEach(p => p.hidden = p.dataset.p != t); }
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => open(b.dataset.t));
+open(0);
+}
+</script>
+</body>
+</html>
