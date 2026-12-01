@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Save the Hive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: cheerful revision game for a B1+ teen.
+   IDEA: a beehive — every right answer fills a honeycomb cell; fill the comb to save the hive.
+   PICTURE: a big honeycomb meter with a little bee, at the top.
+   COLOUR and TYPE: honey yellow, deep brown-black, leaf green; Fredoka + Nunito.
+   LAYOUT: title + honeycomb band, three level tabs, one level at a time; stacks on phones. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff9e8,#1a1408);--card:light-dark(#ffffff,#261d0c);--ink:light-dark(#2b1f05,#fbf1d6);--muted:light-dark(#76663f,#c8b78a);
+ --line:light-dark(#f0dfae,#463616);--honey:light-dark(#f5b301,#ffc93a);--honey-ink:#2b1f05;--leaf:light-dark(#3b8f3a,#7fd57d);
+ --good:light-dark(#2f8a3c,#7fd57d);--good-bg:light-dark(#e5f5e3,#18351b);--bad:light-dark(#cf3f2c,#ff8e7d);--bad-bg:light-dark(#fde6e1,#3d1a14);
+ --soft:light-dark(#fff1c7,#33270f);--empty:light-dark(#f3e6bf,#3a2d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 56px;display:grid;gap:18px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:center}
+@media(max-width:700px){.top{grid-template-columns:1fr}}
+h1{font:700 clamp(2.2rem,6vw,3.4rem)/1.02 "Fredoka",system-ui,sans-serif;margin:0;text-wrap:balance}
+h1 span{background:var(--honey);color:var(--honey-ink);padding:0 .15em;border-radius:8px}
+.sub{margin:8px 0 0;color:var(--muted)}
+.comb{background:var(--card);border:3px solid var(--honey);border-radius:22px;padding:14px;display:grid;gap:8px;justify-items:center}
+.comb svg{width:100%;max-width:420px;height:auto}
+.comb p{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.cell{fill:var(--empty);stroke:var(--honey);stroke-width:2.5;transition:fill .4s}
+.cell.on{fill:var(--honey)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:800 1rem "Nunito",sans-serif;padding:10px 18px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px);display:grid;gap:14px}
+.panel h2{font:700 1.5rem "Fredoka",sans-serif;margin:0}
+.how{margin:0;color:var(--muted)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.col{display:grid;gap:8px;align-content:start}
+.m{font:800 1.05rem "Nunito",sans-serif;min-height:48px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;text-align:left}
+.m[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--honey)}
+.m.done{background:var(--good-bg);border-color:var(--good);color:var(--good);cursor:default}
+.m.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.story{background:var(--soft);border-radius:16px;padding:16px clamp(12px,3vw,22px)}
+.story p{margin:0 0 10px;line-height:2.4}.story p:last-child{margin:0}
+.sel{font:700 1rem "Nunito",sans-serif;min-height:40px;padding:2px 6px;border-radius:10px;border:2px solid var(--honey);background:var(--card);color:var(--ink);max-width:100%}
+.sel.ok{border-color:var(--good);background:var(--good-bg)}.sel.no{border-color:var(--bad);background:var(--bad-bg)}
+.go{font:800 1.05rem "Nunito",sans-serif;padding:11px 24px;min-height:46px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;justify-self:start}
+.res{margin:0;font-weight:800}
+.q{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.q.ok{border-color:var(--good);background:var(--good-bg)}
+.q p{margin:0;font-weight:700}
+.q .say{font-weight:600;color:var(--muted);font-size:.95rem}
+.q .say b{color:var(--leaf)}
+.n{font:700 1.05rem "Fredoka",sans-serif;color:var(--honey);margin-right:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.b{font:800 .98rem "Nunito",sans-serif;padding:8px 14px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.b.right{background:var(--good);border-color:var(--good);color:var(--card)}
+.b.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.win{background:var(--honey);color:var(--honey-ink);border-radius:16px;padding:14px 18px;font:700 1.25rem "Fredoka",sans-serif;text-align:center}
+@media(max-width:560px){.match{grid-template-columns:1fr 1fr;gap:8px}.m{font-size:.95rem;padding:8px}}
+@media(prefers-reduced-motion:reduce){.m.shake{animation:none}.cell{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Save the <span>hive</span></h1>
+      <p class="sub">Roadmap B1+ · Unit 3 Busy bees. Every right answer fills a cell of honey. Fill the whole comb!</p></div>
+    <div class="comb"><svg id="comb" viewBox="0 0 420 170" role="img" aria-label="Honeycomb progress"></svg><p id="count">0 / 29 cells</p></div>
+  </div>
+  <div class="win" id="win" hidden>The hive is saved! Amazing work, beekeeper!</div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-t="0">1 · Collocations</button>
+    <button class="tab" role="tab" type="button" data-t="1">2 · The bee story</button>
+    <button class="tab" role="tab" type="button" data-t="2">3 · What should we do?</button>
+  </div>
+
+  <section class="panel" data-p="0">
+    <h2>Level 1 · Make the collocations</h2>
+    <p class="how">Click a word on the left, then the word that goes with it on the right.</p>
+    <div class="match"><div class="col" id="L"></div><div class="col" id="R"></div></div>
+  </section>
+
+  <section class="panel" data-p="1" hidden>
+    <h2>Level 2 · Why do bees matter?</h2>
+    <p class="how">Choose the right word for each gap. Then press Check.</p>
+    <div class="story" id="story"></div>
+    <button class="go" id="check" type="button">Check</button>
+    <p class="res" id="res"></p>
+  </section>
+
+  <section class="panel" data-p="2" hidden>
+    <h2>Level 3 · What should people do?</h2>
+    <p class="how">Choose the best option. Then say one more idea of your own, using <b>ought to, should, be supposed to</b> or <b>aren’t allowed to</b>.</p>
+    <div style="display:grid;gap:10px" id="qs"></div>
+  </section>
+</div>
+
+<script>
+{
+let filled = 0;
+const svg = document.getElementById("comb"), cells = [];
+{ const r = 15, w = r * Math.sqrt(3); let out = "";
+  for (let row = 0; row < 3; row++) for (let c = 0; c < 10; c++) {
+    const cx = 30 + c * (w + 4) + (row % 2) * (w + 4) / 2, cy = 30 + row * (r * 1.5 + 6);
+    const pts = [...Array(6)].map((_, k) => { const a = Math.PI / 3 * k - Math.PI / 6; return (cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1); }).join(" ");
+    out += `<polygon class="cell" points="${pts}"/>`; }
+  out += `<g transform="translate(345 132)"><ellipse cx="0" cy="0" rx="22" ry="15" fill="var(--honey)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M-6 -14v28M6 -13v26" stroke="var(--ink)" stroke-width="5"/><circle cx="20" cy="-3" r="3" fill="var(--ink)"/>
+    <ellipse cx="-4" cy="-22" rx="9" ry="12" fill="#ffffff" opacity=".85" stroke="var(--ink)" stroke-width="2"/><ellipse cx="8" cy="-21" rx="7" ry="10" fill="#ffffff" opacity=".85" stroke="var(--ink)" stroke-width="2"/></g>`;
+  svg.innerHTML = out; svg.querySelectorAll(".cell").forEach(c => cells.push(c)); cells.pop().remove(); }
+const TOTAL = cells.length;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const order = shuffle(cells.map((_, i) => i));
+function fill(n){ for (let k = 0; k < n && filled < TOTAL; k++) cells[order[filled++]].classList.add("on");
+  document.getElementById("count").textContent = `${filled} / ${TOTAL} cells`; if (filled >= TOTAL) document.getElementById("win").hidden = false; }
+
+/* Level 1 */
+const P = [["urban","development"],["natural","habitats"],["bee","populations"],["climate","change"],["a huge","impact"],["serious","consequences"],
+           ["spread","pollen"],["the food","chain"],["global","warming"],["environmental","disasters"]];
+document.getElementById("L").innerHTML = P.map(([a], i) => `<button class="m" type="button" data-l="${i}" aria-pressed="false">${a}</button>`).join("");
+document.getElementById("R").innerHTML = shuffle(P.map((_, i) => i)).map(i => `<button class="m" type="button" data-r="${i}">${P[i][1]}</button>`).join("");
+let sel = null, miss = new Set();
+document.querySelector(".match").addEventListener("click", e => {
+  const b = e.target.closest(".m"); if (!b || b.classList.contains("done")) return;
+  if (b.dataset.l !== undefined) { document.querySelectorAll("[data-l]").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); sel = +b.dataset.l; return; }
+  if (sel === null) return;
+  const L = document.querySelector(`[data-l="${sel}"]`);
+  if (+b.dataset.r === sel) { L.classList.add("done"); b.classList.add("done"); L.setAttribute("aria-pressed", "false"); if (!miss.has(sel)) fill(1); sel = null; }
+  else { miss.add(sel); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
+});
+
+/* Level 2 */
+const WORDS = ["threat","pollen","food chain","habitats","wildfires","flooding","deforestation","endangered","nectar","calms","hive"];
+const STORY = [
+  ["We often hear about environmental disasters like ", "wildfires", " and ", "flooding", ". But there is another ", "threat", " that is less visible: bees are disappearing."],
+  ["Bees fly from flower to flower to collect ", "nectar", ", a sweet drink they make into honey. At the same time, they spread ", "pollen", ", so plants can grow fruit and seeds."],
+  ["Without bees, many plants would die, and that would affect the whole ", "food chain", ", including us!"],
+  ["Why are bees in danger? Because of ", "deforestation", " and urban development, they are losing their natural ", "habitats", ". Some insects are now ", "endangered", "."],
+  ["A beekeeper keeps bees in a box called a ", "hive", ". Before he opens it, he uses smoke, because it ", "calms", " the bees down."]
+];
+let gi = 0;
+document.getElementById("story").innerHTML = STORY.map(p => "<p>" + p.map((x, k) => k % 2 === 0 ? x :
+  `<select class="sel" data-a="${x}" aria-label="Gap ${++gi}"><option value="">${gi}. …</option>${WORDS.map(w => `<option>${w}</option>`).join("")}</select>`).join("") + "</p>").join("");
+const got = new Set();
+document.getElementById("check").onclick = () => {
+  let n = 0; const ss = document.querySelectorAll("#story .sel");
+  ss.forEach((s, i) => { const ok = s.value === s.dataset.a; s.classList.toggle("ok", ok); s.classList.toggle("no", !ok);
+    if (ok) { n++; if (!got.has(i)) { got.add(i); fill(1); } } });
+  document.getElementById("res").textContent = n === ss.length ? `Perfect! ${n} / ${ss.length}` : `${n} / ${ss.length}. Fix the red ones and check again!`;
+};
+document.getElementById("story").addEventListener("change", e => e.target.classList.remove("ok", "no"));
+
+/* Level 3 */
+const Q = [
+  ["Plastic pollution: people ___ throw plastic bags into the sea.", ["aren’t supposed to","ought to","are supposed to"], 0, "We ought to use reusable bags."],
+  ["Air pollution: we ___ use public transport more often.", ["aren’t allowed to","ought to","aren’t supposed to"], 1, "Factories should produce less CO₂."],
+  ["Wildfires: in many forests, you ___ make a fire in summer.", ["ought to","should","aren’t allowed to"], 2, "People are supposed to take their rubbish home."],
+  ["Deforestation: companies ___ cut down so many trees.", ["shouldn’t","should","are supposed to"], 0, "We ought to plant new trees."],
+  ["Bees: we ___ plant more flowers that bees like.", ["aren’t supposed to","ought to","aren’t allowed to"], 1, "Farmers shouldn’t use so many chemicals."],
+  ["Global warming: we ___ turn off lights when we leave a room.", ["are supposed to","aren’t allowed to","shouldn’t"], 0, "We should eat less meat."],
+  ["Flooding: people ___ build new houses so close to rivers.", ["ought to","shouldn’t","are supposed to"], 1, "Cities ought to have better drains."],
+  ["In the hive: visitors ___ go near the bees without a special suit.", ["aren’t allowed to","ought to","should"], 0, "You’re supposed to move slowly and stay calm."],
+];
+document.getElementById("qs").innerHTML = Q.map(([s, o], i) => `<div class="q" data-i="${i}"><p><span class="n">${i + 1}</span>${s.replace("___", "_____")}</p>
+  <div class="opts">${o.map((t, k) => `<button class="b" type="button" data-k="${k}">${t}</button>`).join("")}</div><p class="say" hidden></p></div>`).join("");
+document.getElementById("qs").addEventListener("click", e => {
+  const b = e.target.closest(".b"); if (!b || b.disabled) return; const q = b.closest(".q"), [s, o, a, idea] = Q[q.dataset.i];
+  if (+b.dataset.k === a) { q.querySelectorAll(".b").forEach(x => x.disabled = true); b.classList.add("right"); q.classList.add("ok");
+    const say = q.querySelector(".say"); say.innerHTML = `Your turn! Say one more idea. For example: <b>${idea}</b>`; say.hidden = false; if (!q.dataset.miss) fill(1); }
+  else { b.classList.add("wrong"); b.disabled = true; q.dataset.miss = 1; }
+});
+
+function open(t){ document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t == t)); document.querySelectorAll(".panel").forEach(p => p.hidden = p.dataset.p != t); }
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => open(b.dataset.t));
+open(0); fill(0);
+}
+</script>
+</body>
+</html>
