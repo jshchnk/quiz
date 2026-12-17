@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crime Files</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Nunito+Sans:wght@400;700;800;900&display=swap">
+<style>
+/* VOICE: playful detective agency, B1 learners, short tasks after reading three odd crime stories.
+   IDEA: "Crime Files", case folders the student opens one by one and solves.
+   PICTURE: manila folders, typewriter labels, a red CASE CLOSED stamp when a file is solved.
+   COLOUR and TYPE: manila, ink, police-tape yellow, stamp red; Special Elite typewriter + Nunito Sans.
+   LAYOUT: header + score, five folder tabs, one file at a time, stacks on phones. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f2ece0,#15130f);--card:light-dark(#fffdf6,#211e18);--folder:light-dark(#f3d99b,#4a3d1f);--ink:light-dark(#1e1b16,#f2ecdf);--muted:light-dark(#655d50,#b6ac9a);
+ --line:light-dark(#e2d7c0,#3b352a);--red:light-dark(#c62828,#ff7a7a);--tape:#ffd400;
+ --good:light-dark(#1d8a4e,#6fd69a);--good-bg:light-dark(#e0f4e7,#163a25);--bad:light-dark(#d33a3a,#ff8d8d);--bad-bg:light-dark(#fde5e5,#3e1b20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Nunito Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 56px;display:grid;gap:18px}
+.tape{background:repeating-linear-gradient(-45deg,var(--tape) 0 28px,#1e1b16 28px 40px);height:14px;border-radius:4px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+h1{font:400 clamp(2.2rem,7vw,3.6rem)/1 "Special Elite",monospace;margin:0}
+.sub{margin:6px 0 0;color:var(--muted);font-weight:700}
+.score{font:400 1.2rem "Special Elite",monospace;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:end}
+.tab{font:400 1rem "Special Elite",monospace;padding:10px 16px;min-height:46px;border:2px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--card);color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--folder);border-color:var(--folder)}
+.tab .done{color:var(--good);font-family:"Nunito Sans";font-weight:900}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.panel{background:var(--folder);border-radius:0 16px 16px 16px;padding:clamp(10px,2vw,16px);margin-top:-18px}
+.paper{background:var(--card);border-radius:10px;padding:clamp(16px,3vw,28px);display:grid;gap:14px;position:relative}
+h2{font:400 1.6rem "Special Elite",monospace;margin:0}
+.how{margin:0;color:var(--muted)}
+.b{font:800 1rem "Nunito Sans",sans-serif;padding:10px 14px;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.b:hover:not(:disabled){border-color:var(--ink)}
+.b.sel{border-color:var(--ink);background:var(--folder)}
+.b.right,.b.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.b.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.go{font:400 1.1rem "Special Elite",monospace;padding:12px 24px;min-height:50px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;justify-self:start}
+.go.alt{background:var(--folder);color:var(--ink)}
+.res{margin:0;font-weight:800}
+.stamp{position:absolute;right:18px;top:14px;font:400 1.4rem "Special Elite",monospace;color:var(--red);border:3px solid currentColor;padding:2px 10px;border-radius:6px;transform:rotate(-8deg);opacity:0;transition:opacity .25s}
+.stamp.on{opacity:1}
+/* match */
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}
+.col{display:grid;gap:8px;align-content:start}
+@media(max-width:620px){.match{grid-template-columns:1fr 1.4fr;gap:6px}.match .b{font-size:.9rem;padding:8px 10px}}
+/* which */
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
+.q p{margin:0;font-weight:700}
+.abc{display:flex;gap:6px}.abc .b{width:48px;text-align:center;padding:8px 0;font-family:"Special Elite",monospace;font-size:1.1rem}
+@media(max-width:520px){.q{grid-template-columns:1fr}}
+/* order */
+.ev{display:flex;gap:12px;align-items:center;width:100%}
+.ev .num{flex:0 0 34px;height:34px;border-radius:50%;border:2px dashed var(--muted);display:grid;place-items:center;font:400 1.1rem "Special Elite",monospace}
+.ev.picked .num{border-style:solid;border-color:var(--ink);background:var(--tape);color:#1e1b16}
+.list{display:grid;gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+/* gaps */
+.bank{display:flex;flex-wrap:wrap;gap:8px;background:var(--folder);border-radius:10px;padding:10px 12px}
+.bank span{font:400 1.05rem "Special Elite",monospace;background:var(--card);padding:3px 10px;border-radius:6px}
+.gaps{margin:0;padding-left:1.4em;display:grid;gap:12px}
+.gaps li{line-height:2.1}
+.sl{font:700 1rem "Nunito Sans",sans-serif;min-height:40px;padding:2px 6px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);max-width:100%}
+.sl.ok{border-color:var(--good);background:var(--good-bg)}.sl.no{border-color:var(--bad);background:var(--bad-bg)}
+/* talk */
+.heads{display:grid;gap:8px}
+.headline{font:400 1.3rem/1.3 "Special Elite",monospace}
+.card{background:var(--ink);color:var(--bg);border-radius:12px;padding:22px;font-weight:800;font-size:1.2rem;min-height:4.5em;display:grid;place-items:center;text-align:center}
+.help{background:var(--folder);border-radius:10px;padding:12px 16px;font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tape"></div>
+  <header>
+    <div><h1>Crime Files</h1><p class="sub">The bear man · the bike · the man in the window</p></div>
+    <div class="score" id="score">Points: 0</div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-t="0">File 1 · Words <span class="done" id="d0"></span></button>
+    <button class="tab" role="tab" type="button" data-t="1">File 2 · Which story? <span class="done" id="d1"></span></button>
+    <button class="tab" role="tab" type="button" data-t="2">File 3 · What happened? <span class="done" id="d2"></span></button>
+    <button class="tab" role="tab" type="button" data-t="3">File 4 · Crime words <span class="done" id="d3"></span></button>
+    <button class="tab" role="tab" type="button" data-t="4">File 5 · Your story</button>
+  </div>
+
+  <section class="panel" data-p="0"><div class="paper">
+    <span class="stamp" id="s0">CASE CLOSED</span>
+    <h2>Words from the stories</h2>
+    <p class="how">Tap a word, then tap its meaning.</p>
+    <div class="match"><div class="col" id="mw"></div><div class="col" id="md"></div></div>
+  </div></section>
+
+  <section class="panel" data-p="1" hidden><div class="paper">
+    <span class="stamp" id="s1">CASE CLOSED</span>
+    <h2>Which story?</h2>
+    <p class="how"><b>A</b> the bear man · <b>B</b> the minister’s bike · <b>C</b> the man in the window</p>
+    <div id="ws"></div>
+    <p class="res" id="r1"></p>
+  </div></section>
+
+  <section class="panel" data-p="2" hidden><div class="paper">
+    <span class="stamp" id="s2">CASE CLOSED</span>
+    <h2>What happened?</h2>
+    <p class="how">Put the events in the right order. Tap them: 1, 2, 3… Tap again to undo.</p>
+    <div class="seg" id="seg"></div>
+    <div class="list" id="ord"></div>
+    <div class="seg"><button class="go" id="c2" type="button">Check</button><button class="go alt" id="x2" type="button">Start again</button></div>
+    <p class="res" id="r2"></p>
+  </div></section>
+
+  <section class="panel" data-p="3" hidden><div class="paper">
+    <span class="stamp" id="s3">CASE CLOSED</span>
+    <h2>Crime words</h2>
+    <p class="how">Choose the correct word for each sentence. Use each word once.</p>
+    <div class="bank" id="bank"></div>
+    <ol class="gaps" id="gaps"></ol>
+    <button class="go" id="c3" type="button">Check</button>
+    <p class="res" id="r3"></p>
+  </div></section>
+
+  <section class="panel" data-p="4" hidden><div class="paper">
+    <h2>Your headline, your story</h2>
+    <p class="how">Three headlines in the book had no story. Choose one and invent the story! Tell it to your teacher in the past.</p>
+    <div class="heads">
+      <button class="b headline" type="button" data-h="0">“Hang on a minute!”</button>
+      <button class="b headline" type="button" data-h="1">“When animals attack”</button>
+      <button class="b headline" type="button" data-h="2">“City transport is terrible says minister”</button>
+    </div>
+    <div class="help" id="help">Think: <b>Who?</b> · <b>Where?</b> · <b>What happened?</b> · <b>Did the police arrest anyone?</b> · <b>How did it end?</b></div>
+    <h2 style="margin-top:10px">Discuss</h2>
+    <div class="card" id="card">Press the button for a question</div>
+    <button class="go" id="next" type="button">Next question</button>
+  </div></section>
+  <div class="tape"></div>
+</div>
+
+<script>
+{
+let pts = 0; const $ = id => document.getElementById(id);
+const add = n => { pts += n; $("score").textContent = "Points: " + pts; };
+const sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const shake = el => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); };
+const closeCase = i => { $("s" + i).classList.add("on"); $("d" + i).textContent = "✓"; };
+
+/* File 1: match */
+const V = [["search for","look carefully for someone or something"],["illegal","not allowed by law"],["cubs","the babies of a bear, lion or tiger"],
+  ["get away","escape after doing something bad"],["a bit of a shock","a surprise, usually an unpleasant one"],["pick someone up","go in a car to collect a person"],
+  ["campus","the buildings and land of a university"],["get trapped","get stuck and not be able to move or leave"],["upside down","with the top part at the bottom"],["rescue","save someone from danger"]];
+let pickW = null, matched = 0, tries1 = 0;
+$("mw").innerHTML = sh(V.map((v, i) => [v[0], i])).map(([w, i]) => `<button class="b" type="button" data-i="${i}">${w}</button>`).join("");
+$("md").innerHTML = sh(V.map((v, i) => [v[1], i])).map(([d, i]) => `<button class="b" type="button" data-i="${i}">${d}</button>`).join("");
+$("mw").addEventListener("click", e => { const b = e.target.closest(".b"); if (!b || b.disabled) return;
+  $("mw").querySelectorAll(".b").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); pickW = b; });
+$("md").addEventListener("click", e => { const b = e.target.closest(".b"); if (!b || b.disabled) return;
+  if (!pickW) { shake(b); return; }
+  if (b.dataset.i === pickW.dataset.i) { [b, pickW].forEach(x => { x.classList.remove("sel"); x.classList.add("ok"); x.disabled = true; }); pickW = null; add(1);
+    if (++matched === V.length) closeCase(0); }
+  else { shake(b); shake(pickW); }
+});
+
+/* File 2: which story */
+const WS = [["Someone wore a costume.","A"],["Nobody knows who the criminal is.","B"],["People took photos of the criminal.","C"],["The victim was a politician.","B"],
+  ["The criminal escaped.","A"],["It happened late at night.","C"],["Firefighters came.","C"],["Animals were the victims.","A"],["The victim had to call someone to help him.","B"]];
+let left2 = WS.length, ok2 = 0;
+$("ws").innerHTML = WS.map(([s], i) => `<div class="q" data-i="${i}"><p>${i + 1}. ${s}</p><div class="abc">${["A","B","C"].map(l => `<button class="b" type="button">${l}</button>`).join("")}</div></div>`).join("");
+$("ws").addEventListener("click", e => { const b = e.target.closest(".b"); if (!b || b.disabled) return;
+  const q = b.closest(".q"), a = WS[q.dataset.i][1];
+  q.querySelectorAll(".b").forEach(x => { x.disabled = true; if (x.textContent === a) x.classList.add("right"); });
+  if (b.textContent === a) { add(1); ok2++; } else b.classList.add("wrong");
+  if (--left2 === 0) { $("r1").textContent = `${ok2} / ${WS.length} correct`; closeCase(1); }
+});
+
+/* File 3: order */
+const STORIES = {
+  "A · Bear man": ["A crowd watched the bears at a nature reserve.","A man in a bear suit ran at the bear cubs.","The man got away.","The police arrived.","The police started searching for the man."],
+  "B · Bike": ["The minister locked his bike outside a railway station.","He went to a meeting about cycle lanes.","He came back half an hour later.","He saw that his bike wasn’t there.","He called his driver to pick him up."],
+  "C · Window": ["A man tried to break into a building through a window.","His legs got trapped.","Two students noticed him.","They talked to him and made videos.","They called the emergency services.","The police and firefighters arrived.","The firefighters took selfies.","The firefighters rescued him."],
+};
+let cur = Object.keys(STORIES)[0], seq = [], solved = new Set();
+$("seg").innerHTML = Object.keys(STORIES).map(k => `<button class="b" type="button" data-k="${k}">${k}</button>`).join("");
+function drawOrd() {
+  $("seg").querySelectorAll(".b").forEach(b => { b.classList.toggle("sel", b.dataset.k === cur); b.classList.toggle("ok", solved.has(b.dataset.k) && b.dataset.k !== cur); });
+  const ev = STORIES[cur]; if (!drawOrd.mix || drawOrd.mix.k !== cur) drawOrd.mix = { k: cur, o: (() => { let o; do { o = sh(ev.map((_, i) => i)); } while (o.every((v, i) => v === i)); return o; })() };
+  $("ord").innerHTML = drawOrd.mix.o.map(i => { const n = seq.indexOf(i);
+    return `<button class="b ev ${n >= 0 ? "picked" : ""}" type="button" data-i="${i}"><span class="num">${n >= 0 ? n + 1 : ""}</span><span>${ev[i]}</span></button>`; }).join("");
+  $("r2").textContent = "";
+}
+$("seg").addEventListener("click", e => { const b = e.target.closest(".b"); if (!b) return; cur = b.dataset.k; seq = []; drawOrd(); });
+$("ord").addEventListener("click", e => { const b = e.target.closest(".b"); if (!b || b.disabled) return; const i = +b.dataset.i;
+  seq.includes(i) ? seq = seq.filter(x => x !== i) : seq.push(i); drawOrd(); });
+$("x2").onclick = () => { seq = []; drawOrd(); };
+$("c2").onclick = () => {
+  const ev = STORIES[cur];
+  if (seq.length < ev.length) { $("r2").textContent = `Number all ${ev.length} events first!`; return; }
+  const good = seq.every((v, i) => v === i);
+  $("ord").querySelectorAll(".b").forEach(b => { const i = +b.dataset.i; b.classList.add(seq.indexOf(i) === i ? "right" : "wrong"); b.disabled = true; });
+  if (good) { if (!solved.has(cur)) { solved.add(cur); add(3); } $("r2").textContent = "Correct! Choose another story."; if (solved.size === 3) closeCase(2); }
+  else $("r2").textContent = "Not quite. Red ones are in the wrong place — press Start again.";
+};
+drawOrd();
+
+/* File 4: crime words */
+const CW = [["A ___ of teenagers stole three cars from the car park last night.","gang"],["The ___ took all the money from the shop and ran out of the door.","robber"],
+  ["A ___ saw the accident and told the police what she saw.","witness"],["The police ___ two men at the airport yesterday.","arrested"],
+  ["Someone ___ our flat while we were on holiday and took the TV.","broke into"],["The ___ of the attack is now in hospital, but he is getting better.","victim"],
+  ["The ___ starts next month. The judge will decide if she is guilty.","trial"],["Bike ___ is a big problem in many cities.","theft"]];
+const words = [...CW.map(c => c[1])].sort();
+$("bank").innerHTML = sh(words).map(w => `<span>${w}</span>`).join("");
+$("gaps").innerHTML = CW.map(([s, a]) => `<li>${s.replace("___", `<select class="sl" data-a="${a}" aria-label="gap"><option value="">…</option>${words.map(w => `<option>${w}</option>`).join("")}</select>`)}</li>`).join("");
+let best3 = 0;
+$("c3").onclick = () => { let n = 0; const ss = $("gaps").querySelectorAll(".sl");
+  ss.forEach(s => { const ok = s.value === s.dataset.a; s.classList.toggle("ok", ok); s.classList.toggle("no", !ok); if (ok) n++; });
+  if (n > best3) { add(n - best3); best3 = n; }
+  $("r3").textContent = n === ss.length ? "Perfect! 8 / 8" : `${n} / ${ss.length}. Fix the red ones and check again.`;
+  if (n === ss.length) closeCase(3); };
+$("gaps").addEventListener("change", e => e.target.classList.remove("ok", "no"));
+
+/* File 5: talk */
+const HELP = ["Who said “Hang on a minute!”? Who did they say it to? What happened next?","Which animal? Who was the victim? Where were they? What did the animal do?","Which city? What happened to the minister on the way to work? What did he say to the journalists?"];
+document.querySelectorAll(".headline").forEach(b => b.onclick = () => { document.querySelectorAll(".headline").forEach(x => x.classList.toggle("sel", x === b)); $("help").innerHTML = "<b>Ideas:</b> " + HELP[b.dataset.h]; add(1); });
+const Q = sh(["Which story is the funniest? Which is the strangest? Why?","Why do you think the man was dressed as a bear?","Was it right for the students to take selfies before they called for help?",
+  "Has anyone you know ever had something stolen? What happened?","Which is worse: stealing from a shop or stealing from a person? Why?","Do you lock your bike, car or door every time? Why / why not?",
+  "Would you stop and help if you saw a crime in the street? What would you do?","Do you like detective films or crime series? Which ones?"]);
+let qi = 0; $("next").onclick = () => { $("card").textContent = Q[qi++ % Q.length]; };
+
+/* tabs */
+function open(t) { document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t == t)); document.querySelectorAll(".panel").forEach(p => p.hidden = p.dataset.p != t); }
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => open(b.dataset.t));
+open(0);
+}
+</script>
+</body>
+</html>
